@@ -201,7 +201,8 @@ const paperOptionsBySize={
  {value:'3r_2x2_4x1',label:'Option 2: 2 pcs 2×2 + 4 pcs 1×1 ()'}
  ],
  '4r':[
- {value:'4r_passport',label:'Passport only (inside border)'}
+ {value:'4r_passport',label:'Passport only (inside border)'},
+ {value:'4r_2x2_4x1',label:'Option 2: 2 pcs 2×2 + 4 pcs 1×1'}
  ],
  '5r':[
  {value:'5r_6x2x2',label:'Option 1: 6 pcs 2×2 (2×3)'},
@@ -629,6 +630,28 @@ function drawAutomatedPaper(g,pw,ph,safeW,safeH,paperKey,optionKey,addName){
  g.stroke();
  g.restore();
  return '3R (3.5×5") • 2 pcs 2×2 + 4 pcs 1×1 ()';
+ }
+
+ if(paperKey==='4r' && optionKey==='4r_2x2_4x1'){
+ const leftW=u2, rightW=u1, totalH=2*u2;
+ const totalW=leftW+rightW;
+ const startX=Math.round((pw-totalW)/2), startY=Math.round((ph-totalH)/2);
+ g.drawImage(pCanvas2,startX,startY);
+ g.drawImage(pCanvas2,startX,startY+u2);
+ for(let r=0;r<4;r++) g.drawImage(pCanvas1,startX+leftW,startY+r*u1);
+ g.save();
+ g.strokeStyle='#64748b'; g.lineWidth=2; g.setLineDash([10,8]);
+ g.strokeRect(startX+1,startY+1,totalW-2,totalH-2);
+ g.beginPath();
+ g.moveTo(startX+leftW,startY); g.lineTo(startX+leftW,startY+totalH);
+ g.moveTo(startX,startY+u2); g.lineTo(startX+leftW,startY+u2);
+ for(let r=1;r<4;r++){
+ g.moveTo(startX+leftW,startY+r*u1);
+ g.lineTo(startX+totalW,startY+r*u1);
+ }
+ g.stroke();
+ g.restore();
+ return '4R (4×6") • 2 pcs 2×2 + 4 pcs 1×1';
  }
 
  if(paperKey==='4r' || optionKey==='custom_passport'){
