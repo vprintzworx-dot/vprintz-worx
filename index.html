@@ -83,8 +83,8 @@ main.right-collapsed .collapse-header{justify-content:center;padding:12px 8px}
 .brush-ctrl-item input[type=range]{width:84px;margin:0}
 .brush-canvas-wrap{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);background-color:#1c2536;background-image:linear-gradient(45deg,#28344b 25%,transparent 25%),linear-gradient(-45deg,#28344b 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#28344b 75%),linear-gradient(-45deg,transparent 75%,#28344b 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
 .brush-canvas-wrap.preview-bg{background-image:none}
-#brushEditCanvas{max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;touch-action:none;box-shadow:0 12px 32px rgba(0,0,0,0.45)}
-.brush-cursor-ring{position:fixed;pointer-events:none;border:2px solid #8de0d5;border-radius:50%;transform:translate(-50%,-50%);z-index:10000;display:none;box-shadow:0 0 0 1px rgba(0,0,0,0.65)}
+#brushEditCanvas{max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 12px 32px rgba(0,0,0,0.45)}
+.brush-cursor-ring{position:fixed;will-change:left,top,width,height;pointer-events:none;border:2px solid #8de0d5;border-radius:50%;transform:translate(-50%,-50%);z-index:10000;display:none;box-shadow:0 0 0 1px rgba(0,0,0,0.65)}
 
 </style>
 
@@ -1619,17 +1619,24 @@ $('remove').onclick=async()=>{
  return;
  }
 
- const stampSize = Math.ceil(radius * 2 + 4);
- const stamp = document.createElement('canvas');
- stamp.width = stampSize;
- stamp.height = stampSize;
- const sctx = stamp.getContext('2d');
- const cxy = stampSize / 2;
- const grad = sctx.createRadialGradient(cxy, cxy, radius * innerStop, cxy, cxy, radius);
- grad.addColorStop(0, 'rgba(255,255,255,1)');
- grad.addColorStop(1, 'rgba(255,255,255,0)');
- sctx.fillStyle = grad;
- sctx.fillRect(0, 0, stampSize, stampSize);
+ const cxy = Math.ceil(radius + 2);
+ const stampSize = cxy * 2;
+ const stampKey = `${stampSize}|${radius.toFixed(2)}|${innerStop.toFixed(3)}`;
+ if(!dabBrush._stampCache) dabBrush._stampCache = new Map();
+ let stamp = dabBrush._stampCache.get(stampKey);
+ if(!stamp){
+   stamp = document.createElement('canvas');
+   stamp.width = stampSize;
+   stamp.height = stampSize;
+   const sctx = stamp.getContext('2d');
+   const grad = sctx.createRadialGradient(cxy, cxy, radius * innerStop, cxy, cxy, radius);
+   grad.addColorStop(0, 'rgba(255,255,255,1)');
+   grad.addColorStop(1, 'rgba(255,255,255,0)');
+   sctx.fillStyle = grad;
+   sctx.fillRect(0, 0, stampSize, stampSize);
+   if(dabBrush._stampCache.size > 40) dabBrush._stampCache.clear();
+   dabBrush._stampCache.set(stampKey, stamp);
+ }
 
  ectx.save();
  if(mode === 'erase'){
@@ -1663,15 +1670,18 @@ $('remove').onclick=async()=>{
  editCanvas.addEventListener('pointermove', e => {
  updateCursorRing(e);
  if(!painting || !lastPt) return;
- const pt = getCanvasPoint(e);
- const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
- const step = Math.max(1, (Number(sizeInput ? sizeInput.value : 26) * pt.scale) * 0.2);
- const steps = Math.max(1, Math.ceil(dist / step));
- for(let s = 1; s <= steps; s++){
- const t = s / steps;
- dabBrush(lastPt.x + (pt.x - lastPt.x) * t, lastPt.y + (pt.y - lastPt.y) * t, pt.scale);
+ const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+ for(const sample of samples){
+   const pt = getCanvasPoint(sample);
+   const dist = Math.hypot(pt.x - lastPt.x, pt.y - lastPt.y);
+   const step = Math.max(0.8, (Number(sizeInput ? sizeInput.value : 26) * pt.scale) * 0.12);
+   const steps = Math.max(1, Math.ceil(dist / step));
+   for(let n = 1; n <= steps; n++){
+     const t = n / steps;
+     dabBrush(lastPt.x + (pt.x - lastPt.x) * t, lastPt.y + (pt.y - lastPt.y) * t, pt.scale);
+   }
+   lastPt = pt;
  }
- lastPt = pt;
  });
 
  function endStroke(){
@@ -1745,7 +1755,36 @@ if($('glassMode')){
  applyGlassMode($('glassMode').value);
 }
 
+// Persist the chosen studio background locally so it survives closing/reopening the app.
+const STUDIO_BG_DB = 'vprintz-worx-settings';
+const STUDIO_BG_STORE = 'preferences';
+function withStudioBgStore(mode, callback){
+ try{
+   const req = indexedDB.open(STUDIO_BG_DB, 1);
+   req.onupgradeneeded = () => { if(!req.result.objectStoreNames.contains(STUDIO_BG_STORE)) req.result.createObjectStore(STUDIO_BG_STORE); };
+   req.onsuccess = () => { const db = req.result; const tx = db.transaction(STUDIO_BG_STORE, mode); callback(tx.objectStore(STUDIO_BG_STORE)); tx.oncomplete = () => db.close(); tx.onerror = () => db.close(); };
+ }catch(err){ console.warn('Studio background storage unavailable:', err); }
+}
+function saveStudioBackground(dataUrl, label){
+ if(!dataUrl) return;
+ withStudioBgStore('readwrite', store => store.put({dataUrl, label: label || 'Custom studio background'}, 'activeBackground'));
+}
+function restoreStudioBackground(){
+ try{
+   const req = indexedDB.open(STUDIO_BG_DB, 1);
+   req.onupgradeneeded = () => { if(!req.result.objectStoreNames.contains(STUDIO_BG_STORE)) req.result.createObjectStore(STUDIO_BG_STORE); };
+   req.onsuccess = () => {
+     const db = req.result;
+     const tx = db.transaction(STUDIO_BG_STORE, 'readonly');
+     const get = tx.objectStore(STUDIO_BG_STORE).get('activeBackground');
+     get.onsuccess = () => { const saved = get.result; if(saved && saved.dataUrl) setBackgroundImage(saved.dataUrl, saved.label || 'Active: Saved Studio Background'); };
+     tx.oncomplete = () => db.close();
+   };
+ }catch(err){ console.warn('Could not restore studio background:', err); }
+}
+
 function setBackgroundImage(dataUrl, label){
+ saveStudioBackground(dataUrl, label);
  const safeUrl = String(dataUrl || '').replace(/"/g, '%22');
  const bgCss = `linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 24, 39, 0.20) 50%, rgba(255, 255, 255, 0.04) 100%), url("${safeUrl}")`;
  document.body.style.setProperty('background-image', bgCss, 'important');
@@ -1928,6 +1967,7 @@ if($('topResetBgBtn')){
 
 syncPaperOptions(false);
 draw();
+restoreStudioBackground();
 </script>
 
 <div class="brush-modal" id="brushModal" aria-hidden="true">
