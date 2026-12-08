@@ -4,595 +4,588 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>vPrintz &amp; worx — Studio &amp; Print Desktop</title>
-  <style>
-    :root {
-      --bg: #101827;
-      --panel: #182437;
-      --panel2: #202f45;
-      --line: #31445e;
-      --text: #edf3fb;
-      --muted: #a8b8cc;
-      --accent: #5bc0be;
-      --accent2: #8de0d5;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(16, 24, 39, 0.22) 50%, rgba(255, 255, 255, 0.05) 100%), var(--bg);
-      color: var(--text);
-    }
-    #app-root {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 24px;
-    }
-    .update-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
-      margin-bottom: 16px;
-      border-radius: 10px;
-      background: var(--panel2);
-      border: 1px solid var(--accent);
-      color: var(--text);
-      font-size: 0.9rem;
-    }
-    .update-banner.visible {
-      display: flex;
-    }
-    .update-badge {
-      color: var(--accent2);
-      font-weight: 600;
-    }
-    @media (max-width: 820px) {
-      #vprintz-studio-workspace {
-        grid-template-columns: 1fr !important;
-      }
-    }
-  </style>
+  <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{--bg:#101827;--panel:#182437;--panel2:#202f45;--line:#31445e;--text:#edf3fb;--muted:#a8b8cc;--accent:#5bc0be;--accent2:#8de0d5}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  background:linear-gradient(180deg,rgba(255,255,255,0.06) 0%,rgba(16,24,39,0.22) 50%,rgba(255,255,255,0.05) 100%),var(--bg);
+  color:var(--text);
+}
+#app-root{
+  max-width:1200px;
+  margin:0 auto;
+  padding:24px;
+}
+.update-banner{
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 16px;
+  margin-bottom:16px;
+  border-radius:10px;
+  background:var(--panel2);
+  border:1px solid var(--accent);
+  color:var(--text);
+  font-size:0.9rem;
+}
+.update-banner.visible{
+  display:flex;
+}
+.update-badge{
+  color:var(--accent2);
+  font-weight:600;
+}
+@media (max-width:820px){
+  #vprintz-studio-workspace{
+    grid-template-columns:1fr !important;
+  }
+}
+</style>
 </head>
 <body>
-  <div id="app-root">
-    <div id="vprintz-update-status" class="update-banner" role="status" aria-live="polite">
-      <span><span class="update-badge">vPrintz &amp; worx</span> &mdash; <span id="vprintz-update-text">Checking for latest build...</span></span>
-    </div>
+<div id="app-root">
+  <div id="vprintz-update-status" class="update-banner" role="status" aria-live="polite">
+    <span><span class="update-badge">vPrintz &amp; worx</span> &mdash; <span id="vprintz-update-text">Checking for latest build...</span></span>
+  </div>
 
-    <div id="vprintz-studio-workspace" style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
-      <aside style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
-        <div>
-          <h2 style="margin:0 0 4px;font-size:1.1rem;color:var(--text);">vPrintz &amp; worx Studio</h2>
-          <p style="margin:0;font-size:0.82rem;color:var(--muted);">ID &amp; photo sheet editor, background changer, and brush eraser.</p>
-        </div>
+  <div id="vprintz-studio-workspace" style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start;">
+    <aside style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <h2 style="margin:0 0 4px;font-size:1.1rem;color:var(--text);">vPrintz &amp; worx Studio</h2>
+        <p style="margin:0;font-size:0.82rem;color:var(--muted);">ID &amp; photo sheet editor, background changer, and brush eraser.</p>
+      </div>
 
-        <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
-          <label for="studio-photo-input" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:6px;">1. Upload Photo</label>
-          <input id="studio-photo-input" type="file" accept="image/*" style="width:100%;font-size:0.82rem;color:var(--muted);" />
-          <label for="studio-name-input" style="display:block;font-weight:600;font-size:0.85rem;margin:10px 0 4px;">Optional Name Label</label>
-          <input id="studio-name-input" type="text" placeholder="Enter name (optional)" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;" />
-        </div>
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+        <label for="studio-photo-input" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:6px;">1. Upload Photo</label>
+        <input id="studio-photo-input" type="file" accept="image/*" style="width:100%;font-size:0.82rem;color:var(--muted);" />
+        <label for="studio-name-input" style="display:block;font-weight:600;font-size:0.85rem;margin:10px 0 4px;">Optional Name Label</label>
+        <input id="studio-name-input" type="text" placeholder="Enter name (optional)" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;" />
+      </div>
 
-        <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
-          <label for="studio-paper-size" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:6px;">2. Paper &amp; Layout Preset</label>
-          <select id="studio-paper-size" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;">
-            <option value="4R-passport">4R (4&quot;&times;6&quot;) — Passport Sheet</option>
-            <option value="4R-combo">4R (4&quot;&times;6&quot;) — 2 pcs 2&times;2 + 4 pcs 1&times;1</option>
-            <option value="3R-1x1">3R (3.5&quot;&times;5&quot;) — 12 pcs 1&times;1</option>
-            <option value="3R-combo">3R (3.5&quot;&times;5&quot;) — 2 pcs 2&times;2 + 4 pcs 1&times;1</option>
-            <option value="5R-2x2">5R (5&quot;&times;7&quot;) — 6 pcs 2&times;2</option>
-            <option value="5R-combo">5R (5&quot;&times;7&quot;) — 3 pcs 2&times;2 + 12 pcs 1&times;1</option>
-            <option value="single">Single Edited Portrait Preview</option>
-          </select>
-        </div>
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+        <label for="studio-paper-size" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:6px;">2. Paper &amp; Layout Preset</label>
+        <select id="studio-paper-size" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;">
+          <option value="4R-passport">4R (4&quot;&times;6&quot;) — Passport Sheet</option>
+          <option value="4R-combo">4R (4&quot;&times;6&quot;) — 2 pcs 2&times;2 + 4 pcs 1&times;1</option>
+          <option value="3R-1x1">3R (3.5&quot;&times;5&quot;) — 12 pcs 1&times;1</option>
+          <option value="3R-combo">3R (3.5&quot;&times;5&quot;) — 2 pcs 2&times;2 + 4 pcs 1&times;1</option>
+          <option value="5R-2x2">5R (5&quot;&times;7&quot;) — 6 pcs 2&times;2</option>
+          <option value="5R-combo">5R (5&quot;&times;7&quot;) — 3 pcs 2&times;2 + 12 pcs 1&times;1</option>
+          <option value="single">Single Edited Portrait Preview</option>
+        </select>
+      </div>
 
-        <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
-          <div style="font-weight:600;font-size:0.88rem;margin-bottom:6px;">3. Background Remover / Changer</div>
-          <label for="studio-bg-choice" style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Background Choice (1–6)</label>
-          <select id="studio-bg-choice" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;margin-bottom:8px;">
-            <option value="1">1. Midnight Blue</option>
-            <option value="2">2. Pure Studio White</option>
-            <option value="3">3. Passport Sky Blue</option>
-            <option value="4">4. Soft Studio Gray</option>
-            <option value="5">5. Warm Ivory</option>
-            <option value="6">6. Deep Slate Teal</option>
-          </select>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button id="studio-auto-bg-btn" type="button" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#081018;font-weight:600;font-size:0.82rem;cursor:pointer;">
-              Automatically remove background
-            </button>
-            <button id="studio-reset-bg-btn" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.82rem;cursor:pointer;">
-              Reset
-            </button>
-          </div>
-          <label for="studio-bg-tolerance" style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:8px;">
-            <span>Edge / Hair Sensitivity</span>
-            <span id="studio-tolerance-val">36</span>
-          </label>
-          <input id="studio-bg-tolerance" type="range" min="10" max="90" value="36" style="width:100%;" />
-        </div>
-
-        <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-weight:600;font-size:0.88rem;">4. Brush Remover</span>
-            <button id="studio-brush-toggle" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid var(--accent2);background:transparent;color:var(--accent2);font-size:0.78rem;font-weight:600;cursor:pointer;">
-              Brush: OFF
-            </button>
-          </div>
-          <label for="studio-brush-size" style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);">
-            <span>Brush Size</span>
-            <span id="studio-brush-size-val">24 px</span>
-          </label>
-          <input id="studio-brush-size" type="range" min="6" max="80" value="24" style="width:100%;margin-bottom:8px;" />
-          <button id="studio-undo-brush-btn" type="button" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.82rem;cursor:pointer;">
-            Undo Brush Stroke
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+        <div style="font-weight:600;font-size:0.88rem;margin-bottom:6px;">3. Background Remover / Changer</div>
+        <label for="studio-bg-choice" style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Background Choice (1–6)</label>
+        <select id="studio-bg-choice" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.85rem;margin-bottom:8px;">
+          <option value="1">1. Midnight Blue</option>
+          <option value="2">2. Pure Studio White</option>
+          <option value="3">3. Passport Sky Blue</option>
+          <option value="4">4. Soft Studio Gray</option>
+          <option value="5">5. Warm Ivory</option>
+          <option value="6">6. Deep Slate Teal</option>
+        </select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="studio-auto-bg-btn" type="button" style="flex:1;padding:8px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#081018;font-weight:600;font-size:0.82rem;cursor:pointer;">
+            Automatically remove background
+          </button>
+          <button id="studio-reset-bg-btn" type="button" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.82rem;cursor:pointer;">
+            Reset
           </button>
         </div>
+        <label for="studio-bg-tolerance" style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-top:8px;">
+          <span>Edge / Hair Sensitivity</span>
+          <span id="studio-tolerance-val">36</span>
+        </label>
+        <input id="studio-bg-tolerance" type="range" min="10" max="90" value="36" style="width:100%;" />
+      </div>
 
-        <button id="studio-export-btn" type="button" style="padding:10px 12px;border-radius:9px;border:1px solid var(--accent2);background:var(--accent2);color:#081018;font-weight:700;font-size:0.88rem;cursor:pointer;">
-          Download Print Sheet (PNG)
-        </button>
-      </aside>
-
-      <section style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
-        <div id="studio-canvas-hint" style="font-size:0.82rem;color:var(--muted);">
-          Upload a photo on the left to start editing. Toggle <strong>Brush Remover</strong> to erase leftover edges directly on the subject canvas.
+      <div style="background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-weight:600;font-size:0.88rem;">4. Brush Remover</span>
+          <button id="studio-brush-toggle" type="button" style="padding:5px 10px;border-radius:7px;border:1px solid var(--accent2);background:transparent;color:var(--accent2);font-size:0.78rem;font-weight:600;cursor:pointer;">
+            Brush: OFF
+          </button>
         </div>
-        <canvas id="studio-sheet-canvas" width="900" height="600" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#ffffff;cursor:default;"></canvas>
-      </section>
-    </div>
+        <label for="studio-brush-size" style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);">
+          <span>Brush Size</span>
+          <span id="studio-brush-size-val">24 px</span>
+        </label>
+        <input id="studio-brush-size" type="range" min="6" max="80" value="24" style="width:100%;margin-bottom:8px;" />
+        <button id="studio-undo-brush-btn" type="button" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:0.82rem;cursor:pointer;">
+          Undo Brush Stroke
+        </button>
+      </div>
 
-    <script>
-    (function vprintzStudioInit() {
-      const BG_PALETTE = {
-        '1': '#0b1938',
-        '2': '#ffffff',
-        '3': '#3b82f6',
-        '4': '#64748b',
-        '5': '#f5f0e6',
-        '6': '#134e4a'
-      };
+      <button id="studio-export-btn" type="button" style="padding:10px 12px;border-radius:9px;border:1px solid var(--accent2);background:var(--accent2);color:#081018;font-weight:700;font-size:0.88rem;cursor:pointer;">
+        Download Print Sheet (PNG)
+      </button>
+    </aside>
 
-      const photoInput = document.getElementById('studio-photo-input');
-      const nameInput = document.getElementById('studio-name-input');
-      const paperSelect = document.getElementById('studio-paper-size');
-      const bgSelect = document.getElementById('studio-bg-choice');
-      const autoBgBtn = document.getElementById('studio-auto-bg-btn');
-      const resetBgBtn = document.getElementById('studio-reset-bg-btn');
-      const tolSlider = document.getElementById('studio-bg-tolerance');
-      const tolVal = document.getElementById('studio-tolerance-val');
-      const brushToggle = document.getElementById('studio-brush-toggle');
-      const brushSizeSlider = document.getElementById('studio-brush-size');
-      const brushSizeVal = document.getElementById('studio-brush-size-val');
-      const undoBrushBtn = document.getElementById('studio-undo-brush-btn');
-      const exportBtn = document.getElementById('studio-export-btn');
-      const sheetCanvas = document.getElementById('studio-sheet-canvas');
-      const sheetCtx = sheetCanvas.getContext('2d');
-
-      const workCanvas = document.createElement('canvas');
-      const workCtx = workCanvas.getContext('2d');
-
-      let originalImg = null;
-      let hasLoadedPhoto = false;
-      let brushEnabled = false;
-      let isBrushing = false;
-      let undoStack = [];
-      let portraitRect = { x: 0, y: 0, w: 0, h: 0 };
-
-      function pushUndoState() {
-        if (!hasLoadedPhoto || workCanvas.width === 0 || workCanvas.height === 0) return;
-        if (undoStack.length >= 20) undoStack.shift();
-        undoStack.push(workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height));
-      }
-
-      function loadImageFromFile(file) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const img = new Image();
-          img.onload = () => {
-            originalImg = img;
-            workCanvas.width = img.naturalWidth || img.width;
-            workCanvas.height = img.naturalHeight || img.height;
-            workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
-            workCtx.drawImage(img, 0, 0, workCanvas.width, workCanvas.height);
-            undoStack = [];
-            hasLoadedPhoto = true;
-            renderSheet();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-
-      function removeBackgroundAuto() {
-        if (!hasLoadedPhoto) return;
-        pushUndoState();
-
-        const w = workCanvas.width;
-        const h = workCanvas.height;
-        const imgData = workCtx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-        const tol = Number(tolSlider.value) || 36;
-        const softBand = tol * 1.45;
-
-        const samples = [];
-        const step = Math.max(1, Math.floor(Math.min(w, h) / 40));
-        for (let x = 0; x < w; x += step) {
-          samples.push(x, 0);
-          samples.push(x, h - 1);
-        }
-        for (let y = 0; y < h; y += step) {
-          samples.push(0, y);
-          samples.push(w - 1, y);
-        }
-
-        let rSum = 0, gSum = 0, bSum = 0, count = 0;
-        for (let i = 0; i < samples.length; i += 2) {
-          const idx = (samples[i + 1] * w + samples[i]) * 4;
-          rSum += data[idx];
-          gSum += data[idx + 1];
-          bSum += data[idx + 2];
-          count++;
-        }
-        const bgR = rSum / Math.max(1, count);
-        const bgG = gSum / Math.max(1, count);
-        const bgB = bSum / Math.max(1, count);
-
-        const visited = new Uint8Array(w * h);
-        const queue = new Int32Array(w * h);
-        let head = 0, tail = 0;
-
-        function colorDist(pxIdx) {
-          const i = pxIdx * 4;
-          const dr = data[i] - bgR;
-          const dg = data[i + 1] - bgG;
-          const db = data[i + 2] - bgB;
-          return Math.sqrt(dr * dr + dg * dg + db * db);
-        }
-
-        function enqueueIfBg(pxIdx) {
-          if (pxIdx < 0 || pxIdx >= w * h || visited[pxIdx]) return;
-          if (colorDist(pxIdx) <= softBand) {
-            visited[pxIdx] = 1;
-            queue[tail++] = pxIdx;
-          }
-        }
-
-        for (let x = 0; x < w; x++) {
-          enqueueIfBg(x);
-          enqueueIfBg((h - 1) * w + x);
-        }
-        for (let y = 0; y < h; y++) {
-          enqueueIfBg(y * w);
-          enqueueIfBg(y * w + (w - 1));
-        }
-
-        while (head < tail) {
-          const cur = queue[head++];
-          const x = cur % w;
-          const y = (cur - x) / w;
-          if (x > 0) enqueueIfBg(cur - 1);
-          if (x < w - 1) enqueueIfBg(cur + 1);
-          if (y > 0) enqueueIfBg(cur - w);
-          if (y < h - 1) enqueueIfBg(cur + w);
-        }
-
-        for (let p = 0; p < w * h; p++) {
-          if (!visited[p]) continue;
-          const d = colorDist(p);
-          const alphaIdx = p * 4 + 3;
-          if (d <= tol * 0.65) {
-            data[alphaIdx] = 0;
-          } else {
-            const ratio = Math.min(1, Math.max(0, (d - tol * 0.65) / Math.max(1, softBand - tol * 0.65)));
-            data[alphaIdx] = Math.round(data[alphaIdx] * ratio);
-          }
-        }
-
-        workCtx.putImageData(imgData, 0, 0);
-        renderSheet();
-      }
-
-      function drawPortraitBox(ctx, x, y, w, h, bgColor) {
-        ctx.save();
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(x, y, w, h);
-
-        if (hasLoadedPhoto) {
-          const imgRatio = workCanvas.width / workCanvas.height;
-          const boxRatio = w / h;
-          let dw = w, dh = h, dx = x, dy = y;
-          if (imgRatio > boxRatio) {
-            dh = w / imgRatio;
-            dy = y + (h - dh) / 2;
-          } else {
-            dw = h * imgRatio;
-            dx = x + (w - dw) / 2;
-          }
-          ctx.drawImage(workCanvas, dx, dy, dw, dh);
-        }
-
-        const label = (nameInput.value || '').trim();
-        if (label) {
-          const barH = Math.max(18, Math.round(h * 0.12));
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-          ctx.fillRect(x, y + h - barH, w, barH);
-          ctx.fillStyle = '#0f172a';
-          ctx.font = `bold ${Math.max(10, Math.round(barH * 0.55))}px system-ui, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(label, x + w / 2, y + h - barH / 2, w - 8);
-        }
-
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x, y, w, h);
-        ctx.restore();
-      }
-
-      function renderSheet() {
-        const preset = paperSelect.value;
-        const bgColor = BG_PALETTE[bgSelect.value] || BG_PALETTE['1'];
-        const dpi = 150;
-
-        const paperDims = {
-          '3R-1x1': [3.5, 5],
-          '3R-combo': [3.5, 5],
-          '4R-passport': [4, 6],
-          '4R-combo': [4, 6],
-          '5R-2x2': [5, 7],
-          '5R-combo': [5, 7],
-          'single': [4, 5]
-        };
-
-        const [pwIn, phIn] = paperDims[preset] || [4, 6];
-        sheetCanvas.width = Math.round(pwIn * dpi);
-        sheetCanvas.height = Math.round(phIn * dpi);
-
-        sheetCtx.fillStyle = '#ffffff';
-        sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-
-        const margin = Math.round(0.15 * dpi);
-        const gap = Math.round(0.1 * dpi);
-        const innerW = sheetCanvas.width - margin * 2;
-        const innerH = sheetCanvas.height - margin * 2;
-
-        portraitRect = { x: margin, y: margin, w: innerW, h: innerH };
-
-        if (preset === 'single') {
-          drawPortraitBox(sheetCtx, margin, margin, innerW, innerH, bgColor);
-          return;
-        }
-
-        if (preset === '4R-passport') {
-          const cols = 3, rows = 3;
-          const cw = (innerW - gap * (cols - 1)) / cols;
-          const ch = (innerH - gap * (rows - 1)) / rows;
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
-            }
-          }
-          portraitRect = { x: margin, y: margin, w: cw, h: ch };
-          return;
-        }
-
-        if (preset === '3R-1x1') {
-          const cols = 3, rows = 4;
-          const cw = (innerW - gap * (cols - 1)) / cols;
-          const ch = (innerH - gap * (rows - 1)) / rows;
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
-            }
-          }
-          portraitRect = { x: margin, y: margin, w: cw, h: ch };
-          return;
-        }
-
-        if (preset === '5R-2x2') {
-          const cols = 2, rows = 3;
-          const cw = (innerW - gap * (cols - 1)) / cols;
-          const ch = (innerH - gap * (rows - 1)) / rows;
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
-            }
-          }
-          portraitRect = { x: margin, y: margin, w: cw, h: ch };
-          return;
-        }
-
-        const bigSize = Math.min(2 * dpi, innerH / 2 - gap);
-        for (let i = 0; i < 2; i++) {
-          drawPortraitBox(sheetCtx, margin, margin + i * (bigSize + gap), bigSize, bigSize, bgColor);
-        }
-
-        const rightX = margin + bigSize + gap * 2;
-        const rightW = innerW - bigSize - gap * 2;
-        const smallCols = 2;
-        const smallRows = preset === '5R-combo' ? 6 : 2;
-        const sw = Math.min(1 * dpi, (rightW - gap * (smallCols - 1)) / smallCols);
-        const sh = Math.min(1 * dpi, (innerH - gap * (smallRows - 1)) / smallRows);
-
-        for (let r = 0; r < smallRows; r++) {
-          for (let c = 0; c < smallCols; c++) {
-            drawPortraitBox(sheetCtx, rightX + c * (sw + gap), margin + r * (sh + gap), sw, sh, bgColor);
-          }
-        }
-        portraitRect = { x: margin, y: margin, w: bigSize, h: bigSize };
-      }
-
-      function eraseAtClientPoint(clientX, clientY) {
-        if (!brushEnabled || !hasLoadedPhoto) return;
-        const rect = sheetCanvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-
-        const scaleX = sheetCanvas.width / rect.width;
-        const scaleY = sheetCanvas.height / rect.height;
-        const cx = (clientX - rect.left) * scaleX;
-        const cy = (clientY - rect.top) * scaleY;
-
-        const wx = ((cx - portraitRect.x) / Math.max(1, portraitRect.w)) * workCanvas.width;
-        const wy = ((cy - portraitRect.y) / Math.max(1, portraitRect.h)) * workCanvas.height;
-        const radius = ((Number(brushSizeSlider.value) || 24) / Math.max(1, portraitRect.w)) * workCanvas.width;
-
-        workCtx.save();
-        workCtx.globalCompositeOperation = 'destination-out';
-        workCtx.beginPath();
-        workCtx.arc(wx, wy, Math.max(2, radius), 0, Math.PI * 2);
-        workCtx.fill();
-        workCtx.restore();
-        renderSheet();
-      }
-
-      photoInput.addEventListener('change', (e) => loadImageFromFile(e.target.files && e.target.files[0]));
-      nameInput.addEventListener('input', renderSheet);
-      paperSelect.addEventListener('change', renderSheet);
-      bgSelect.addEventListener('change', renderSheet);
-      autoBgBtn.addEventListener('click', removeBackgroundAuto);
-
-      resetBgBtn.addEventListener('click', () => {
-        if (!originalImg) return;
-        pushUndoState();
-        workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
-        workCtx.drawImage(originalImg, 0, 0, workCanvas.width, workCanvas.height);
-        renderSheet();
-      });
-
-      tolSlider.addEventListener('input', () => {
-        tolVal.textContent = tolSlider.value;
-      });
-
-      brushSizeSlider.addEventListener('input', () => {
-        brushSizeVal.textContent = `${brushSizeSlider.value} px`;
-      });
-
-      brushToggle.addEventListener('click', () => {
-        brushEnabled = !brushEnabled;
-        brushToggle.textContent = brushEnabled ? 'Brush: ON' : 'Brush: OFF';
-        brushToggle.style.background = brushEnabled ? 'var(--accent2)' : 'transparent';
-        brushToggle.style.color = brushEnabled ? '#081018' : 'var(--accent2)';
-        sheetCanvas.style.cursor = brushEnabled ? 'crosshair' : 'default';
-      });
-
-      undoBrushBtn.addEventListener('click', () => {
-        if (!undoStack.length) return;
-        const prev = undoStack.pop();
-        workCtx.putImageData(prev, 0, 0);
-        renderSheet();
-      });
-
-      sheetCanvas.addEventListener('pointerdown', (e) => {
-        if (!brushEnabled || !hasLoadedPhoto) return;
-        pushUndoState();
-        isBrushing = true;
-        sheetCanvas.setPointerCapture(e.pointerId);
-        eraseAtClientPoint(e.clientX, e.clientY);
-      });
-
-      sheetCanvas.addEventListener('pointermove', (e) => {
-        if (!isBrushing) return;
-        eraseAtClientPoint(e.clientX, e.clientY);
-      });
-
-      sheetCanvas.addEventListener('pointerup', () => {
-        isBrushing = false;
-      });
-
-      sheetCanvas.addEventListener('pointercancel', () => {
-        isBrushing = false;
-      });
-
-      exportBtn.addEventListener('click', () => {
-        const link = document.createElement('a');
-        link.download = `vprintz-worx-${paperSelect.value}.png`;
-        link.href = sheetCanvas.toDataURL('image/png');
-        link.click();
-      });
-
-      renderSheet();
-    })();
-    </script>
+    <section style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:480px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+      <div id="studio-canvas-hint" style="font-size:0.82rem;color:var(--muted);">
+        Upload a photo on the left to start editing. Toggle <strong>Brush Remover</strong> to erase leftover edges directly on the subject canvas.
+      </div>
+      <canvas id="studio-sheet-canvas" width="900" height="600" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#ffffff;cursor:default;"></canvas>
+    </section>
   </div>
 
   <script>
-  (function vprintzStudioAutoUpdate() {
-    const APP_VERSION = 'v8';
-    const CHECK_INTERVAL_MS = 5 * 60 * 1000;
-    const statusEl = document.getElementById('vprintz-update-status');
-    const statusTextEl = document.getElementById('vprintz-update-text');
+  (function vprintzStudioInit() {
+    const BG_PALETTE = {
+      '1': '#0b1938',
+      '2': '#ffffff',
+      '3': '#3b82f6',
+      '4': '#64748b',
+      '5': '#f5f0e6',
+      '6': '#134e4a'
+    };
 
-    function setStatus(message, show) {
-      if (!statusEl || !statusTextEl) return;
-      statusTextEl.textContent = message;
-      statusEl.classList.toggle('visible', Boolean(show));
+    const photoInput = document.getElementById('studio-photo-input');
+    const nameInput = document.getElementById('studio-name-input');
+    const paperSelect = document.getElementById('studio-paper-size');
+    const bgSelect = document.getElementById('studio-bg-choice');
+    const autoBgBtn = document.getElementById('studio-auto-bg-btn');
+    const resetBgBtn = document.getElementById('studio-reset-bg-btn');
+    const tolSlider = document.getElementById('studio-bg-tolerance');
+    const tolVal = document.getElementById('studio-tolerance-val');
+    const brushToggle = document.getElementById('studio-brush-toggle');
+    const brushSizeSlider = document.getElementById('studio-brush-size');
+    const brushSizeVal = document.getElementById('studio-brush-size-val');
+    const undoBrushBtn = document.getElementById('studio-undo-brush-btn');
+    const exportBtn = document.getElementById('studio-export-btn');
+    const sheetCanvas = document.getElementById('studio-sheet-canvas');
+    const sheetCtx = sheetCanvas.getContext('2d');
+
+    const workCanvas = document.createElement('canvas');
+    const workCtx = workCanvas.getContext('2d');
+
+    let originalImg = null;
+    let hasLoadedPhoto = false;
+    let brushEnabled = false;
+    let isBrushing = false;
+    let undoStack = [];
+    let portraitRect = { x: 0, y: 0, w: 0, h: 0 };
+
+    function pushUndoState() {
+      if (!hasLoadedPhoto || workCanvas.width === 0 || workCanvas.height === 0) return;
+      if (undoStack.length >= 20) undoStack.shift();
+      undoStack.push(workCtx.getImageData(0, 0, workCanvas.width, workCanvas.height));
     }
 
-    async function refreshServiceWorkers() {
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(registrations.map((reg) => reg.update()));
-      } catch (_err) {
-        // Ignore service worker update errors when offline
+    function loadImageFromFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          originalImg = img;
+          workCanvas.width = img.naturalWidth || img.width;
+          workCanvas.height = img.naturalHeight || img.height;
+          workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
+          workCtx.drawImage(img, 0, 0, workCanvas.width, workCanvas.height);
+          undoStack = [];
+          hasLoadedPhoto = true;
+          renderSheet();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeBackgroundAuto() {
+      if (!hasLoadedPhoto) return;
+      pushUndoState();
+
+      const w = workCanvas.width;
+      const h = workCanvas.height;
+      const imgData = workCtx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const tol = Number(tolSlider.value) || 36;
+      const softBand = tol * 1.45;
+
+      const samples = [];
+      const step = Math.max(1, Math.floor(Math.min(w, h) / 40));
+      for (let x = 0; x < w; x += step) {
+        samples.push(x, 0);
+        samples.push(x, h - 1);
       }
-    }
+      for (let y = 0; y < h; y += step) {
+        samples.push(0, y);
+        samples.push(w - 1, y);
+      }
 
-    function applyVersionReload(latestVersion) {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('v') === latestVersion) return;
-      url.searchParams.set('v', latestVersion);
-      setStatus('New version ' + latestVersion + ' detected. Updating app...', true);
-      window.location.replace(url.toString());
-    }
+      let rSum = 0, gSum = 0, bSum = 0, count = 0;
+      for (let i = 0; i < samples.length; i += 2) {
+        const idx = (samples[i + 1] * w + samples[i]) * 4;
+        rSum += data[idx];
+        gSum += data[idx + 1];
+        bSum += data[idx + 2];
+        count++;
+      }
+      const bgR = rSum / Math.max(1, count);
+      const bgG = gSum / Math.max(1, count);
+      const bgB = bSum / Math.max(1, count);
 
-    async function checkLatestVersion() {
-      if (navigator.onLine === false) return;
-      try {
-        const res = await fetch('./version.json?_=' + Date.now(), { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.version && String(data.version) !== APP_VERSION) {
-          await refreshServiceWorkers();
-          applyVersionReload(String(data.version));
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+
+      function colorDist(pxIdx) {
+        const i = pxIdx * 4;
+        const dr = data[i] - bgR;
+        const dg = data[i + 1] - bgG;
+        const db = data[i + 2] - bgB;
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+      }
+
+      function enqueueIfBg(pxIdx) {
+        if (pxIdx < 0 || pxIdx >= w * h || visited[pxIdx]) return;
+        if (colorDist(pxIdx) <= softBand) {
+          visited[pxIdx] = 1;
+          queue[tail++] = pxIdx;
         }
-      } catch (_err) {
-        // Keep running current version if network request fails
       }
+
+      for (let x = 0; x < w; x++) {
+        enqueueIfBg(x);
+        enqueueIfBg((h - 1) * w + x);
+      }
+      for (let y = 0; y < h; y++) {
+        enqueueIfBg(y * w);
+        enqueueIfBg(y * w + (w - 1));
+      }
+
+      while (head < tail) {
+        const cur = queue[head++];
+        const x = cur % w;
+        const y = (cur - x) / w;
+        if (x > 0) enqueueIfBg(cur - 1);
+        if (x < w - 1) enqueueIfBg(cur + 1);
+        if (y > 0) enqueueIfBg(cur - w);
+        if (y < h - 1) enqueueIfBg(cur + w);
+      }
+
+      for (let p = 0; p < w * h; p++) {
+        if (!visited[p]) continue;
+        const d = colorDist(p);
+        const alphaIdx = p * 4 + 3;
+        if (d <= tol * 0.65) {
+          data[alphaIdx] = 0;
+        } else {
+          const ratio = Math.min(1, Math.max(0, (d - tol * 0.65) / Math.max(1, softBand - tol * 0.65)));
+          data[alphaIdx] = Math.round(data[alphaIdx] * ratio);
+        }
+      }
+
+      workCtx.putImageData(imgData, 0, 0);
+      renderSheet();
     }
 
-    if ('serviceWorker' in navigator) {
-      let isReloading = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (isReloading) return;
-        isReloading = true;
-        setStatus('Applying updated service worker...', true);
-        window.location.reload();
-      });
+    function drawPortraitBox(ctx, x, y, w, h, bgColor) {
+      ctx.save();
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(x, y, w, h);
 
-      window.addEventListener('load', () => {
-        navigator.serviceWorker
-          .register('./sw.js', { updateViaCache: 'none' })
-          .then((reg) => reg.update())
-          .catch(() => {});
-      });
+      if (hasLoadedPhoto) {
+        const imgRatio = workCanvas.width / workCanvas.height;
+        const boxRatio = w / h;
+        let dw = w, dh = h, dx = x, dy = y;
+        if (imgRatio > boxRatio) {
+          dh = w / imgRatio;
+          dy = y + (h - dh) / 2;
+        } else {
+          dw = h * imgRatio;
+          dx = x + (w - dw) / 2;
+        }
+        ctx.drawImage(workCanvas, dx, dy, dw, dh);
+      }
+
+      const label = (nameInput.value || '').trim();
+      if (label) {
+        const barH = Math.max(18, Math.round(h * 0.12));
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillRect(x, y + h - barH, w, barH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `bold ${Math.max(10, Math.round(barH * 0.55))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + w / 2, y + h - barH / 2, w - 8);
+      }
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+      ctx.restore();
     }
 
-    window.addEventListener('load', () => {
-      checkLatestVersion();
-      setInterval(checkLatestVersion, CHECK_INTERVAL_MS);
+    function renderSheet() {
+      const preset = paperSelect.value;
+      const bgColor = BG_PALETTE[bgSelect.value] || BG_PALETTE['1'];
+      const dpi = 150;
+
+      const paperDims = {
+        '3R-1x1': [3.5, 5],
+        '3R-combo': [3.5, 5],
+        '4R-passport': [4, 6],
+        '4R-combo': [4, 6],
+        '5R-2x2': [5, 7],
+        '5R-combo': [5, 7],
+        'single': [4, 5]
+      };
+
+      const [pwIn, phIn] = paperDims[preset] || [4, 6];
+      sheetCanvas.width = Math.round(pwIn * dpi);
+      sheetCanvas.height = Math.round(phIn * dpi);
+
+      sheetCtx.fillStyle = '#ffffff';
+      sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+
+      const margin = Math.round(0.15 * dpi);
+      const gap = Math.round(0.1 * dpi);
+      const innerW = sheetCanvas.width - margin * 2;
+      const innerH = sheetCanvas.height - margin * 2;
+
+      portraitRect = { x: margin, y: margin, w: innerW, h: innerH };
+
+      if (preset === 'single') {
+        drawPortraitBox(sheetCtx, margin, margin, innerW, innerH, bgColor);
+        return;
+      }
+
+      if (preset === '4R-passport') {
+        const cols = 3, rows = 3;
+        const cw = (innerW - gap * (cols - 1)) / cols;
+        const ch = (innerH - gap * (rows - 1)) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
+          }
+        }
+        portraitRect = { x: margin, y: margin, w: cw, h: ch };
+        return;
+      }
+
+      if (preset === '3R-1x1') {
+        const cols = 3, rows = 4;
+        const cw = (innerW - gap * (cols - 1)) / cols;
+        const ch = (innerH - gap * (rows - 1)) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
+          }
+        }
+        portraitRect = { x: margin, y: margin, w: cw, h: ch };
+        return;
+      }
+
+      if (preset === '5R-2x2') {
+        const cols = 2, rows = 3;
+        const cw = (innerW - gap * (cols - 1)) / cols;
+        const ch = (innerH - gap * (rows - 1)) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            drawPortraitBox(sheetCtx, margin + c * (cw + gap), margin + r * (ch + gap), cw, ch, bgColor);
+          }
+        }
+        portraitRect = { x: margin, y: margin, w: cw, h: ch };
+        return;
+      }
+
+      const bigSize = Math.min(2 * dpi, innerH / 2 - gap);
+      for (let i = 0; i < 2; i++) {
+        drawPortraitBox(sheetCtx, margin, margin + i * (bigSize + gap), bigSize, bigSize, bgColor);
+      }
+
+      const rightX = margin + bigSize + gap * 2;
+      const rightW = innerW - bigSize - gap * 2;
+      const smallCols = 2;
+      const smallRows = preset === '5R-combo' ? 6 : 2;
+      const sw = Math.min(1 * dpi, (rightW - gap * (smallCols - 1)) / smallCols);
+      const sh = Math.min(1 * dpi, (innerH - gap * (smallRows - 1)) / smallRows);
+
+      for (let r = 0; r < smallRows; r++) {
+        for (let c = 0; c < smallCols; c++) {
+          drawPortraitBox(sheetCtx, rightX + c * (sw + gap), margin + r * (sh + gap), sw, sh, bgColor);
+        }
+      }
+      portraitRect = { x: margin, y: margin, w: bigSize, h: bigSize };
+    }
+
+    function eraseAtClientPoint(clientX, clientY) {
+      if (!brushEnabled || !hasLoadedPhoto) return;
+      const rect = sheetCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const scaleX = sheetCanvas.width / rect.width;
+      const scaleY = sheetCanvas.height / rect.height;
+      const cx = (clientX - rect.left) * scaleX;
+      const cy = (clientY - rect.top) * scaleY;
+
+      const wx = ((cx - portraitRect.x) / Math.max(1, portraitRect.w)) * workCanvas.width;
+      const wy = ((cy - portraitRect.y) / Math.max(1, portraitRect.h)) * workCanvas.height;
+      const radius = ((Number(brushSizeSlider.value) || 24) / Math.max(1, portraitRect.w)) * workCanvas.width;
+
+      workCtx.save();
+      workCtx.globalCompositeOperation = 'destination-out';
+      workCtx.beginPath();
+      workCtx.arc(wx, wy, Math.max(2, radius), 0, Math.PI * 2);
+      workCtx.fill();
+      workCtx.restore();
+      renderSheet();
+    }
+
+    photoInput.addEventListener('change', (e) => loadImageFromFile(e.target.files && e.target.files[0]));
+    nameInput.addEventListener('input', renderSheet);
+    paperSelect.addEventListener('change', renderSheet);
+    bgSelect.addEventListener('change', renderSheet);
+    autoBgBtn.addEventListener('click', removeBackgroundAuto);
+
+    resetBgBtn.addEventListener('click', () => {
+      if (!originalImg) return;
+      pushUndoState();
+      workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
+      workCtx.drawImage(originalImg, 0, 0, workCanvas.width, workCanvas.height);
+      renderSheet();
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        checkLatestVersion();
-      }
+    tolSlider.addEventListener('input', () => {
+      tolVal.textContent = tolSlider.value;
     });
+
+    brushSizeSlider.addEventListener('input', () => {
+      brushSizeVal.textContent = `${brushSizeSlider.value} px`;
+    });
+
+    brushToggle.addEventListener('click', () => {
+      brushEnabled = !brushEnabled;
+      brushToggle.textContent = brushEnabled ? 'Brush: ON' : 'Brush: OFF';
+      brushToggle.style.background = brushEnabled ? 'var(--accent2)' : 'transparent';
+      brushToggle.style.color = brushEnabled ? '#081018' : 'var(--accent2)';
+      sheetCanvas.style.cursor = brushEnabled ? 'crosshair' : 'default';
+    });
+
+    undoBrushBtn.addEventListener('click', () => {
+      if (!undoStack.length) return;
+      const prev = undoStack.pop();
+      workCtx.putImageData(prev, 0, 0);
+      renderSheet();
+    });
+
+    sheetCanvas.addEventListener('pointerdown', (e) => {
+      if (!brushEnabled || !hasLoadedPhoto) return;
+      pushUndoState();
+      isBrushing = true;
+      sheetCanvas.setPointerCapture(e.pointerId);
+      eraseAtClientPoint(e.clientX, e.clientY);
+    });
+
+    sheetCanvas.addEventListener('pointermove', (e) => {
+      if (!isBrushing) return;
+      eraseAtClientPoint(e.clientX, e.clientY);
+    });
+
+    sheetCanvas.addEventListener('pointerup', () => {
+      isBrushing = false;
+    });
+
+    sheetCanvas.addEventListener('pointercancel', () => {
+      isBrushing = false;
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const link = document.createElement('a');
+      link.download = `vprintz-worx-${paperSelect.value}.png`;
+      link.href = sheetCanvas.toDataURL('image/png');
+      link.click();
+    });
+
+    renderSheet();
   })();
   </script>
+</div>
+
+<script>
+(function vprintzStudioAutoUpdate() {
+  const APP_VERSION = 'v8';
+  const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+  const statusEl = document.getElementById('vprintz-update-status');
+  const statusTextEl = document.getElementById('vprintz-update-text');
+
+  function setStatus(message, show) {
+    if (!statusEl || !statusTextEl) return;
+    statusTextEl.textContent = message;
+    statusEl.classList.toggle('visible', Boolean(show));
+  }
+
+  async function refreshServiceWorkers() {
+    if (!('serviceWorker' in navigator)) return;
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((reg) => reg.update()));
+    } catch (_err) {
+      // Ignore service worker update errors when offline
+    }
+  }
+
+  function applyVersionReload(latestVersion) {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('v') === latestVersion) return;
+    url.searchParams.set('v', latestVersion);
+    setStatus('New version ' + latestVersion + ' detected. Updating app...', true);
+    window.location.replace(url.toString());
+  }
+
+  async function checkLatestVersion() {
+    if (navigator.onLine === false) return;
+    try {
+      const res = await fetch('./version.json?_=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.version && String(data.version) !== APP_VERSION) {
+        await refreshServiceWorkers();
+        applyVersionReload(String(data.version));
+      }
+    } catch (_err) {
+      // Keep running current version if network request fails
+    }
+  }
+
+  if ('serviceWorker' in navigator) {
+    let isReloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (isReloading) return;
+      isReloading = true;
+      setStatus('Applying updated service worker...', true);
+      window.location.reload();
+    });
+
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update())
+        .catch(() => {});
+    });
+  }
+
+  window.addEventListener('load', () => {
+    checkLatestVersion();
+    setInterval(checkLatestVersion, CHECK_INTERVAL_MS);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkLatestVersion();
+    }
+  });
+})();
+</script>
 </body>
 </html>
