@@ -86,6 +86,126 @@ main.right-collapsed .collapse-header{justify-content:center;padding:12px 8px}
 #brushEditCanvas{max-width:100%;max-height:100%;object-fit:contain;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 12px 32px rgba(0,0,0,0.45)}
 .brush-cursor-ring{position:fixed;will-change:left,top,width,height;pointer-events:none;border:2px solid #8de0d5;border-radius:50%;transform:translate(-50%,-50%);z-index:10000;display:none;box-shadow:0 0 0 1px rgba(0,0,0,0.65)}
 
+
+/* === QR PRINT STATION MODULE === */
+.qr-toggle-btn {
+  background: linear-gradient(135deg, #5bc0be, #3a9694);
+  color: #0b1220;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qr-toggle-btn:hover { filter: brightness(1.08); }
+
+#qrStationModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(16, 24, 39, 0.94);
+  backdrop-filter: blur(8px);
+  overflow-y: auto;
+  padding: 20px;
+  color: var(--text, #edf3fb);
+  font-family: inherit;
+}
+#qrStationModal.open { display: block; }
+.qr-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--panel, #182437);
+  border: 1px solid var(--line, #31445e);
+  border-radius: 14px;
+  padding: 20px;
+}
+.qr-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line, #31445e);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+.qr-tabs { display: flex; gap: 8px; }
+.qr-tab {
+  background: var(--panel2, #202f45);
+  color: var(--text, #edf3fb);
+  border: 1px solid var(--line, #31445e);
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.qr-tab.active { background: #5bc0be; color: #0b1220; font-weight: 700; border-color: #5bc0be; }
+.qr-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+@media (max-width: 720px) { .qr-grid { grid-template-columns: 1fr; } }
+.qr-card {
+  background: var(--panel2, #202f45);
+  border: 1px solid var(--line, #31445e);
+  border-radius: 10px;
+  padding: 16px;
+}
+.qr-box {
+  background: #fff;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  margin: 10px auto;
+  max-width: 220px;
+}
+.qr-box img { width: 100%; height: auto; display: block; }
+.qr-job {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #31445e);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: rgba(16, 24, 39, 0.45);
+}
+.qr-job img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line, #31445e); }
+.qr-job-info { flex: 1; font-size: 13px; }
+.qr-job-info small { color: var(--muted, #a8b8cc); display: block; }
+.qr-btn {
+  background: #5bc0be;
+  color: #0b1220;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.qr-btn.danger { background: #ef4444; color: #fff; }
+.qr-btn.ghost { background: transparent; color: var(--text, #edf3fb); border: 1px solid var(--line, #31445e); }
+.qr-field { margin-bottom: 12px; font-size: 13px; }
+.qr-field label { display: block; margin-bottom: 4px; color: var(--muted, #a8b8cc); }
+.qr-field input, .qr-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line, #31445e);
+  background: var(--bg, #101827);
+  color: var(--text, #edf3fb);
+}
+#qrPrintArea { display: none; }
+@media print {
+  body.qr-printing > *:not(#qrPrintArea) { display: none !important; }
+  body.qr-printing #qrPrintArea { display: block !important; text-align: center; padding: 10mm; }
+  body.qr-printing #qrPrintArea img { max-width: 100%; max-height: 260mm; object-fit: contain; }
+}
+
 </style>
 
 </head>
@@ -1704,7 +1824,213 @@ $('remove').onclick=async()=>{
 })();
 
 $('download').onclick=()=>{if(!ready)return say('Upload a photo first.');let a=document.createElement('a');a.download='vPrintz-worx-'+$('paper').value+'.png';a.href=preview.toDataURL('image/png');a.click()};
-$('print').onclick=()=>{if(!ready)return say('Upload a photo first.');let win=window.open('','_blank');if(!win)return say('Allow pop-ups to print.');let data=preview.toDataURL('image/png');win.document.write(`<html><head><title>vPrintz &amp; worx — Print</title><style>@page{size:auto;margin:0}html,body{margin:0;padding:0;background:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%}img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}</style></head><body><img src="${data}"><script>window.onload=()=>{window.print()}<\/script></body></html>`);win.document.close()};
+$('print').onclick=()=>{if(!ready)return say('Upload a photo first.');let win=window.open('','_blank');if(!win)return say('Allow pop-ups to print.');let data=preview.toDataURL('image/png');win.document.write(`<html><head><title>vPrintz &amp; worx — Print</title><style>@page{size:auto;margin:0}html,body{margin:0;padding:0;background:#fff;display:flex;align-items:center;justify-content:center;width:100%;height:100%}img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}</style></head><body><img src="${data}"><script>window.onload=()=>{window.print()}<\/script>
+<!-- === QR PRINT STATION MODAL === -->
+<div id="qrStationModal">
+  <div class="qr-wrap">
+    <div class="qr-head">
+      <div>
+        <strong style="font-size:18px;">vPrintz &amp; worx — AI QR Print Station</strong>
+        <div style="font-size:12px;color:var(--muted,#a8b8cc);">USB-Bridge Queue (Epson L1250 / L15050 Ready)</div>
+      </div>
+      <div class="qr-tabs">
+        <button class="qr-tab active" onclick="qrSwitchTab('host')">Shop Counter (Host)</button>
+        <button class="qr-tab" onclick="qrSwitchTab('customer')">Customer QR Portal</button>
+        <button class="qr-btn ghost" onclick="toggleQrStation(false)">✕ Close</button>
+      </div>
+    </div>
+
+    <!-- HOST / COUNTER VIEW -->
+    <div id="qrHostView" class="qr-grid">
+      <div class="qr-card">
+        <div style="font-weight:700;margin-bottom:6px;">Scan to Upload &amp; Print</div>
+        <div class="qr-box">
+          <img id="qrCodeImg" alt="Customer QR Code" src="">
+        </div>
+        <div style="font-size:12px;color:var(--muted,#a8b8cc);text-align:center;">
+          Customers scan this QR to send photos or docs to your USB-connected printer queue.
+        </div>
+      </div>
+
+      <div class="qr-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong>Incoming Print Queue (<span id="qrCount">0</span>)</strong>
+          <button class="qr-btn danger" onclick="qrClearQueue()">Clear Queue</button>
+        </div>
+        <div id="qrQueueList"></div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER MOBILE UPLOAD VIEW -->
+    <div id="qrCustomerView" style="display:none;">
+      <div class="qr-card" style="max-width:480px;margin:0 auto;">
+        <div style="font-weight:700;font-size:16px;margin-bottom:12px;">Send a Print Job</div>
+        <div class="qr-field">
+          <label>Customer Name / Ticket</label>
+          <input type="text" id="qrCustName" placeholder="e.g., Juan Dela Cruz">
+        </div>
+        <div class="qr-field">
+          <label>Upload Photo / Image</label>
+          <input type="file" id="qrCustFile" accept="image/*">
+        </div>
+        <div class="qr-field">
+          <label>Paper Size / Layout</label>
+          <select id="qrCustSize" onchange="qrUpdatePrice()">
+            <option value="A4|15">A4 Document / Photo (₱15)</option>
+            <option value="Letter|15">Letter / Short Bond (₱15)</option>
+            <option value="4R|20">4R Photo Print (₱20)</option>
+            <option value="ID-1x1+2x2|35">ID Package 1x1 + 2x2 (₱35)</option>
+          </select>
+        </div>
+        <div class="qr-field">
+          <label>Copies</label>
+          <input type="number" id="qrCustCopies" value="1" min="1" max="50" onchange="qrUpdatePrice()">
+        </div>
+        <div class="qr-field" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>Estimated Total:</span>
+          <strong id="qrEstPrice" style="font-size:18px;color:#5bc0be;">₱15</strong>
+        </div>
+        <button class="qr-btn" style="width:100%;padding:10px;font-size:14px;" onclick="qrSubmitJob()">Submit to Print Queue</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN USB PRINT AREA -->
+<div id="qrPrintArea"></div>
+
+<script>
+(function() {
+  const QR_KEY = 'vprintz_qr_queue_v1';
+
+  function injectQrButton() {
+    if (document.getElementById('openQrBtn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'openQrBtn';
+    btn.className = 'qr-toggle-btn';
+    btn.innerHTML = '📱 QR Print Station';
+    btn.onclick = () => toggleQrStation(true);
+    const header = document.querySelector('header, .header, .topbar, .app-header');
+    if (header) {
+      header.appendChild(btn);
+    } else {
+      btn.style.position = 'fixed';
+      btn.style.top = '12px';
+      btn.style.right = '12px';
+      btn.style.zIndex = '9998';
+      document.body.appendChild(btn);
+    }
+  }
+
+  window.toggleQrStation = function(open) {
+    const modal = document.getElementById('qrStationModal');
+    modal.classList.toggle('open', open);
+    if (open) {
+      const targetUrl = location.href.split('#')[0] + '#qr-upload';
+      document.getElementById('qrCodeImg').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(targetUrl);
+      qrRenderQueue();
+    }
+  };
+
+  window.qrSwitchTab = function(tab) {
+    const tabs = document.querySelectorAll('.qr-tab');
+    tabs[0].classList.toggle('active', tab === 'host');
+    tabs[1].classList.toggle('active', tab === 'customer');
+    document.getElementById('qrHostView').style.display = tab === 'host' ? 'grid' : 'none';
+    document.getElementById('qrCustomerView').style.display = tab === 'customer' ? 'block' : 'none';
+  };
+
+  window.qrUpdatePrice = function() {
+    const unit = Number(document.getElementById('qrCustSize').value.split('|')[1]);
+    const copies = Math.max(1, Number(document.getElementById('qrCustCopies').value || 1));
+    document.getElementById('qrEstPrice').textContent = '₱' + (unit * copies);
+  };
+
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QR_KEY) || '[]'); } catch { return []; }
+  }
+  function saveQueue(q) {
+    localStorage.setItem(QR_KEY, JSON.stringify(q));
+    qrRenderQueue();
+  }
+
+  window.qrSubmitJob = function() {
+    const name = document.getElementById('qrCustName').value.trim() || 'Walk-in Customer';
+    const fileInput = document.getElementById('qrCustFile');
+    const [size, unit] = document.getElementById('qrCustSize').value.split('|');
+    const copies = Math.max(1, Number(document.getElementById('qrCustCopies').value || 1));
+    const total = Number(unit) * copies;
+
+    const pushJob = (imgData) => {
+      const q = getQueue();
+      q.unshift({ id: Date.now(), name, size, copies, total, img: imgData, time: new Date().toLocaleTimeString() });
+      saveQueue(q);
+      fileInput.value = '';
+      document.getElementById('qrCustName').value = '';
+      qrSwitchTab('host');
+    };
+
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => pushJob(e.target.result);
+      reader.readAsDataURL(fileInput.files[0]);
+    } else {
+      alert('Please select an image file first.');
+    }
+  };
+
+  window.qrRenderQueue = function() {
+    const q = getQueue();
+    document.getElementById('qrCount').textContent = q.length;
+    const list = document.getElementById('qrQueueList');
+    if (!q.length) {
+      list.innerHTML = '<div style="color:var(--muted,#a8b8cc);font-size:13px;">No incoming print jobs yet.</div>';
+      return;
+    }
+    list.innerHTML = q.map(j => `
+      <div class="qr-job">
+        <img src="${j.img}" alt="">
+        <div class="qr-job-info">
+          <strong>${j.name}</strong>
+          <small>${j.size} × ${j.copies} — ₱${j.total} • ${j.time}</small>
+        </div>
+        <button class="qr-btn" onclick="qrPrintJob(${j.id})">Print USB</button>
+        <button class="qr-btn danger" onclick="qrDeleteJob(${j.id})">✕</button>
+      </div>
+    `).join('');
+  };
+
+  window.qrPrintJob = function(id) {
+    const job = getQueue().find(j => j.id === id);
+    if (!job) return;
+    document.getElementById('qrPrintArea').innerHTML = `<img src="${job.img}" alt="">`;
+    document.body.classList.add('qr-printing');
+    window.print();
+    setTimeout(() => document.body.classList.remove('qr-printing'), 400);
+  };
+
+  window.qrDeleteJob = function(id) {
+    saveQueue(getQueue().filter(j => j.id !== id));
+  };
+
+  window.qrClearQueue = function() {
+    if (confirm('Clear all QR print jobs?')) saveQueue([]);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    injectQrButton();
+    if (location.hash === '#qr-upload') {
+      toggleQrStation(true);
+      qrSwitchTab('customer');
+    }
+  });
+})();
+</script>
+
+<button type="button" class="qr-btn" onclick="openQrStation()">QR Print Station</button>
+<script>(function(){if(document.getElementById('qrStationModal'))return;const s=document.createElement('style');s.textContent=`.qr-modal-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,22,.72);backdrop-filter:blur(8px)}.qr-modal-backdrop.open{display:flex}.qr-modal{width:min(860px,100%);max-height:92vh;overflow:auto;background:var(--panel,#182437);border:1px solid var(--line,#31445e);border-radius:14px;color:var(--text,#edf3fb)}.qr-modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--panel2,#202f45);border-bottom:1px solid var(--line,#31445e)}.qr-modal-header h3{margin:0;font-size:15px}.qr-close-btn{background:0;color:var(--muted,#a8b8cc);border:1px solid var(--line,#31445e);border-radius:8px;padding:4px 10px;cursor:pointer}.qr-modal-body{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:18px}@media(max-width:720px){.qr-modal-body{grid-template-columns:1fr}}.qr-controls label{display:block;font-size:12px;color:var(--muted,#a8b8cc);margin:10px 0 4px}.qr-controls input,.qr-controls select,.qr-controls textarea{width:100%;background:var(--bg,#101827);color:var(--text,#edf3fb);border:1px solid var(--line,#31445e);border-radius:8px;padding:8px 10px;font-size:13px}.qr-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.qr-btn{border:1px solid var(--line,#31445e);background:var(--panel2,#202f45);color:var(--text,#edf3fb);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}.qr-btn.primary{background:var(--accent,#5bc0be);color:#0b1320;border-color:var(--accent,#5bc0be)}.qr-preview-wrap{display:flex;align-items:center;justify-content:center;background:var(--bg,#101827);border:1px dashed var(--line,#31445e);border-radius:12px;padding:16px}.qr-preview-card{background:#fff;color:#111827;border-radius:10px;padding:16px 20px;text-align:center}.qr-preview-card canvas{display:block;margin:0 auto 8px}.qr-preview-label{font-weight:700;font-size:14px}.qr-preview-sub{font-size:11px;color:#4b5563}`;document.head.appendChild(s);const d=document.createElement('div');d.id='qrStationModal';d.className='qr-modal-backdrop';d.innerHTML=`<div class="qr-modal"><div class="qr-modal-header"><h3>QR Print Station — vPrintz &amp; worx</h3><button type="button" class="qr-close-btn" onclick="closeQrStation()">Close</button></div><div class="qr-modal-body"><div class="qr-controls"><label for="qrDataInput">URL, GCash note, Wi-Fi text, or message</label><textarea id="qrDataInput">https://vprintzworx-dot.github.io/vprintz-worx/</textarea><label for="qrTitleInput">Card Heading</label><input id="qrTitleInput" type="text" value="vPrintz &amp; worx"><label for="qrSubInput">Subtitle / Instruction</label><input id="qrSubInput" type="text" value="Scan to open Print Studio"><div class="qr-row"><div><label for="qrSizeSelect">QR Size (px)</label><select id="qrSizeSelect"><option value="180">Small (180px)</option><option value="240" selected>Medium (240px)</option><option value="320">Large (320px)</option></select></div><div><label for="qrCopiesInput">Print Copies</label><input id="qrCopiesInput" type="number" min="1" max="12" value="1"></div></div><div class="qr-actions"><button type="button" class="qr-btn primary" onclick="renderQrStation()">Update QR</button><button type="button" class="qr-btn" onclick="downloadQrPng()">Download PNG</button><button type="button" class="qr-btn" onclick="printQrSheet()">Print Sheet</button></div></div><div class="qr-preview-wrap"><div class="qr-preview-card"><canvas id="qrCanvas" width="240" height="240"></canvas><div class="qr-preview-label" id="qrPreviewTitle">vPrintz &amp; worx</div><div class="qr-preview-sub" id="qrPreviewSub">Scan to open Print Studio</div></div></div></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)closeQrStation()});const lib=document.createElement('script');lib.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';lib.onload=()=>window.renderQrStation&&renderQrStation();document.head.appendChild(lib);window.openQrStation=()=>{d.classList.add('open');renderQrStation()};window.closeQrStation=()=>d.classList.remove('open');window.renderQrStation=()=>{const data=(qrDataInput.value||'').trim()||'https://vprintzworx-dot.github.io/vprintz-worx/';const size=parseInt(qrSizeSelect.value,10)||240;qrPreviewTitle.textContent=qrTitleInput.value;qrPreviewSub.textContent=qrSubInput.value;qrCanvas.width=qrCanvas.height=size;const ctx=qrCanvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);if(typeof qrcode==='function'){const qr=qrcode(0,'M');qr.addData(data);qr.make();const n=qr.getModuleCount(),m=12,cell=(size-m*2)/n;ctx.fillStyle='#111827';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect(Math.round(m+c*cell),Math.round(m+r*cell),Math.ceil(cell),Math.ceil(cell))}};window.downloadQrPng=()=>{renderQrStation();const a=document.createElement('a');a.href=qrCanvas.toDataURL('image/png');a.download='vprintz-qr.png';a.click()};window.printQrSheet=()=>{renderQrStation();const img=qrCanvas.toDataURL('image/png');const copies=Math.min(12,Math.max(1,parseInt(qrCopiesInput.value,10)||1));const cards=Array.from({length:copies},()=>`<div class="card"><img src="${img}"><h3>${qrPreviewTitle.textContent}</h3><p>${qrPreviewSub.textContent}</p></div>`).join('');const w=window.open('','_blank','width=800,height=600');w.document.write(`<!DOCTYPE html><html><head><title>Print QR Sheet</title><style>body{font-family:system-ui,sans-serif;margin:16px}.grid{display:flex;flex-wrap:wrap;gap:14px}.card{border:1px dashed #9ca3af;border-radius:8px;padding:14px;text-align:center;width:220px;break-inside:avoid}.card img{width:180px;height:180px;display:block;margin:0 auto 8px}.card h3{margin:0 0 4px;font-size:14px}.card p{margin:0;font-size:11px;color:#374151}@media print{body{margin:8mm}}</style></head><body onload="window.print()"><div class="grid">${cards}</div></body></html>`);w.document.close()};['qrDataInput','qrTitleInput','qrSubInput','qrSizeSelect'].forEach(id=>document.getElementById(id).addEventListener('input',renderQrStation))})();</script>
+</body></html>`);win.document.close()};
 
 let dragging=false,lastPointer=null;
 preview.addEventListener('pointerdown',e=>{if(!ready)return;dragging=true;lastPointer={x:e.clientX,y:e.clientY};preview.classList.add('dragging');preview.setPointerCapture(e.pointerId)});
